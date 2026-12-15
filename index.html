@@ -78,7 +78,11 @@
   };
   document.addEventListener('click', function (ev) {   // ลิงก์ที่อยู่ในบอร์ด (/view /wifi /log.csv) เปิดจากนอกบ้านไม่ได้
     var a = ev.target.closest && ev.target.closest('a[href^="/"]');
-    if (a) { ev.preventDefault(); toast('หน้านี้เปิดได้เฉพาะตอนต่อ WiFi เดียวกับบอร์ด'); }
+    if (!a) return;
+    ev.preventDefault();
+    var h = a.getAttribute('href');
+    if (h.indexOf('/view') === 0) location.href = 'view.html' + h.slice(5);   // หน้าบันทึกผล/พฤติกรรมการใช้น้ำ (ข้อมูลจาก Google Sheet)
+    else toast('หน้านี้เปิดได้เฉพาะตอนต่อ WiFi เดียวกับบอร์ด');
   }, true);
 })();
 </script>
