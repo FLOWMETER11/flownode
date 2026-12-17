@@ -68,16 +68,89 @@
       };
     });
   }
+  // ---- MQTT เรียลไทม์ (< 1 วิ) ผ่าน WebSocket: บอร์ดส่งสถานะทุก 1 วิ, คำสั่งลงลายเซ็น sha256(PIN|เวลา|path) ไม่ส่ง PIN จริง ----
+  var MT = 'fnode/99e36003/', MQ = { ok: false, s: null, st: 0, h: null, acks: {} };
+  function live() { return MQ.ok && MQ.s && Date.now() - MQ.st < 4000; }
+  (function () {
+    var ws, ping, buf = new Uint8Array(0), te = new TextEncoder(), td = new TextDecoder();
+    function vlen(n) { var a = []; do { var b = n % 128; n = Math.floor(n / 128); if (n > 0) b |= 128; a.push(b); } while (n > 0); return a; }
+    function str(s) { var b = Array.from(te.encode(s)); return [b.length >> 8, b.length & 255].concat(b); }
+    function pkt(h, body) { if (ws && ws.readyState === 1) ws.send(new Uint8Array([h].concat(vlen(body.length), body))); }
+    MQ.pub = function (t, m) { pkt(0x30, str(t).concat(Array.from(te.encode(m)))); };
+    function onPub(t, m, ret) {
+      if (t === MT + 's') {
+        try { MQ.s = JSON.parse(m); } catch (e) { return; }
+        if (ret) return;                          // ค่าค้างใน broker (อาจเก่า) -> รอค่าสดจากบอร์ด
+        MQ.st = Date.now(); bar(); if (typeof show === 'function') try { show(MQ.s); } catch (e) {}
+      } else if (t === MT + 'h') { try { MQ.h = JSON.parse(m); } catch (e) {} }
+      else if (t === MT + 'a') { var k = m.split(' '); if (MQ.acks[k[0]]) MQ.acks[k[0]](k[1]); }
+    }
+    function bar() {
+      var d = el('fnBar', 'position:fixed;left:0;right:0;top:0;z-index:99998;font:12px system-ui,sans-serif;text-align:center;padding:3px 6px;color:#fff');
+      if (d) { d.style.background = '#15803d'; d.textContent = '⚡ ออนไลน์เรียลไทม์ · อัปเดตทุก 1 วินาที'; }
+    }
+    function conn() {
+      try { ws = new WebSocket('wss://broker.hivemq.com:8884/mqtt', 'mqtt'); } catch (e) { setTimeout(conn, 5000); return; }
+      ws.binaryType = 'arraybuffer'; buf = new Uint8Array(0);
+      ws.onopen = function () { pkt(0x10, str('MQTT').concat([4, 2, 0, 60], str('fnweb-' + Math.random().toString(16).slice(2, 10)))); };
+      ws.onmessage = function (e) {
+        var n = new Uint8Array(e.data), c = new Uint8Array(buf.length + n.length); c.set(buf); c.set(n, buf.length); buf = c;
+        for (;;) {
+          var L = 0, mul = 1, i = 1, b;
+          do { if (i >= buf.length) return; b = buf[i++]; L += (b & 127) * mul; mul *= 128; } while (b & 128);
+          if (buf.length < i + L) return;
+          var h = buf[0], p = buf.subarray(i, i + L); buf = buf.slice(i + L);
+          if ((h >> 4) === 2 && p[1] === 0) {   // CONNACK ok -> subscribe s,h,a + บอกบอร์ดว่ามีคนเปิดเว็บ
+            var sb = [0, 1]; ['s', 'h', 'a'].forEach(function (x) { sb = sb.concat(str(MT + x), [0]); });
+            pkt(0x82, sb); MQ.ok = true; MQ.pub(MT + 'p', '1');
+            clearInterval(ping); ping = setInterval(function () { pkt(0xC0, []); MQ.pub(MT + 'p', '1'); }, 20000);
+          } else if ((h >> 4) === 3) {
+            var tl = (p[0] << 8) | p[1], o = 2 + tl + (((h >> 1) & 3) ? 2 : 0);
+            onPub(td.decode(p.subarray(2, 2 + tl)), td.decode(p.subarray(o)), h & 1);
+          }
+        }
+      };
+      ws.onclose = function () { MQ.ok = false; clearInterval(ping); setTimeout(conn, 3000); };
+      ws.onerror = function () { try { ws.close(); } catch (e) {} };
+    }
+    conn();
+    document.addEventListener('visibilitychange', function () { if (!document.hidden && MQ.ok) MQ.pub(MT + 'p', '1'); });
+  })();
+  function sha(s) { return crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)).then(function (b) { return Array.from(new Uint8Array(b)).map(function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); }); }
+  function mqSend(u, p) {                     // ส่งคำสั่งทาง MQTT รอบอร์ดตอบรับ แล้วรอสถานะใหม่
+    var ts = Math.floor(Date.now() / 1000);
+    return sha(p + '|' + ts + '|' + u).then(function (sig) {
+      var tag = sig.slice(0, 12);
+      return new Promise(function (ok, no) {
+        var t = setTimeout(function () { delete MQ.acks[tag]; no(new Error('บอร์ดไม่ตอบ ลองใหม่อีกครั้ง')); }, 6000);
+        MQ.acks[tag] = function (r) {
+          clearTimeout(t); delete MQ.acks[tag];
+          if (r === 'OK') return ok();
+          if (r === 'PIN') { PIN = ''; try { localStorage.removeItem('fnPin'); } catch (x) {} no(new Error('PIN ไม่ถูกต้อง')); }
+          else no(new Error('เวลาในเครื่องนี้ไม่ตรง ตั้งเวลาอัตโนมัติแล้วลองใหม่'));
+        };
+        MQ.pub(MT + 'c', u + '\n' + ts + '\n' + sig);
+      });
+    }).then(function () {
+      toast('✅ บอร์ดทำคำสั่งแล้ว');
+      var st0 = MQ.st;
+      return new Promise(function (ok) { var w = Date.now(); (function chk() { if (MQ.st !== st0 || Date.now() - w > 1500) ok(resp(MQ.s)); else setTimeout(chk, 50); })(); });
+    }, function (e) { toast('⚠️ ' + e.message); throw e; });
+  }
   window.fetch = function (u, o) {
     u = String(u); var m = ((o && o.method) || 'GET').toUpperCase();
     if (m === 'GET') {
+      if (u.indexOf('/status') === 0 && live()) return Promise.resolve(resp(MQ.s));
+      if (u.indexOf('/hist') === 0 && live() && MQ.h) return Promise.resolve(resp(MQ.h));
       if (u.indexOf('/status') === 0) return getLive().then(function (r) { if (r.age < 0 || r.age > 75) throw new Error('offline'); return resp(data(r).s); });
       if (u.indexOf('/hist') === 0) return getLive().then(function (r) { return resp(data(r).h); });
       return Promise.reject(new Error('n/a'));
     }
+    if (u.indexOf('/time') === 0 && live()) return Promise.resolve(resp(MQ.s));
     if (u.indexOf('/time') === 0) return getLive().then(function (r) { return resp(data(r).s); });   // บอร์ดตั้งเวลาจากเน็ตเองแล้ว
     if (!OK.test(u)) { toast('ปุ่มนี้ใช้ได้เฉพาะตอนต่อ WiFi เดียวกับบอร์ด'); return Promise.reject(new Error('local only')); }
     return ensurePin().then(function (p) {
+      if (live()) return mqSend(u, p);       // เรียลไทม์ (ไม่ส่งซ้ำทาง Google กันคำสั่งสลับเปิด/ปิดซ้ำ)
       return call('api=send&path=' + encodeURIComponent(u) + '&pin=' + encodeURIComponent(p)).then(function (r) {
         if (!r.ok) {
           if (/PIN/.test(r.err)) { PIN = ''; try { localStorage.removeItem('fnPin'); } catch (x) {} }
