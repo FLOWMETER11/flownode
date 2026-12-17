@@ -8,7 +8,7 @@
   function call(q) { return F0(API + '?' + q, { credentials: 'omit' }).then(function (r) { return r.json(); }); }
   var CACHE = null, CT = 0, WAIT = null, PIN = '';
   try { PIN = localStorage.getItem('fnPin') || ''; } catch (e) {}
-  var OK = /^\/(start|stop|reset|resetall|auto|log\/clear|tests\/clear|test\/start(\?label=[^&\s]{0,150})?|test\/stop|test\/true\?l=[0-9.]+|sim\/off|leak|leak\/test|leak\/busy|mode\?m=(home|away)|sim\?s=[0-6]&q=[0-9.]+)$/;
+  var OK = /^\/(start|stop|reset|resetall|month\/reset|auto|log\/clear|tests\/clear|test\/start(\?label=[^&\s]{0,150})?|test\/stop|test\/true\?l=[0-9.]+|sim\/off|leak|leak\/test|leak\/busy|mode\?m=(home|away)|sim\?s=[0-6]&q=[0-9.]+)$/;
   function resp(o) { return { ok: true, status: 200, json: function () { return Promise.resolve(o); }, text: function () { return Promise.resolve(JSON.stringify(o)); } }; }
   function el(id, css) {
     var d = document.getElementById(id);
@@ -376,6 +376,7 @@ input{font:inherit;padding:12px;border:1.5px solid var(--ln);border-radius:12px;
 <a class="btn gh sm mt" href="/log_old.csv" download="flownode_log_old.csv">log_old.csv (ข้อมูลเก่ากว่า ถ้ามี)</a>
 <div class="s mt">ไฟล์ภาษาไทยสำหรับ Excel ดาวน์โหลดได้ในหน้า "ดูบันทึก"</div>
 <h3>ล้างข้อมูล</h3>
+<div class="two" style="grid-template-columns:1fr"><button class="btn gh sm" onclick="if(confirm('ล้างยอดใช้น้ำเดือนนี้ เริ่มนับ 0 ใหม่?\n(เลขมิเตอร์และ log ไม่หาย · ขึ้นเดือนใหม่บอร์ดล้างให้เองอยู่แล้ว)'))go('month/reset')">ล้างยอดเดือนนี้</button></div>
 <div class="two"><button class="btn gh sm" onclick="if(confirm('ล้างยอดรอบนี้?'))go('reset')">ล้างยอดรอบ</button><button class="btn gh sm" onclick="clr('log','ลบ log.csv และ log_old.csv ทั้งหมด? (ดาวน์โหลดเก็บไว้ก่อน)')">ล้าง log</button></div>
 <div class="two"><button class="btn gh sm" onclick="clr('tests','ลบผลทดสอบ tests.csv ทั้งหมด? (ดาวน์โหลดเก็บไว้ก่อน)')">ล้างผลทดสอบ</button><button class="btn dk sm" onclick="rall()">รีเซ็ตทั้งหมด</button></div>
 <h3>นาฬิกาเครื่อง</h3><div class="s" id="tk"></div>
