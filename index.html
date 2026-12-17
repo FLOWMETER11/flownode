@@ -20,12 +20,14 @@
     if (!d) return; d.textContent = t; d.style.display = 'block';
     clearTimeout(d._t); d._t = setTimeout(function () { d.style.display = 'none'; }, 4000);
   }
+  // จุดสถานะเล็กมุมบนซ้าย (แทนแถบเต็มจอ): เขียว=เรียลไทม์ MQTT, ฟ้า=ผ่าน Apps Script, แดง=บอร์ดไม่ส่งข้อมูล (แตะ/ชี้ดูรายละเอียด)
+  var DOT = 'position:fixed;left:10px;top:10px;width:12px;height:12px;border-radius:50%;z-index:99998;border:2px solid #fff;box-shadow:0 0 6px currentColor;cursor:help';
   function banner(r) {
-    var d = el('fnBar', 'position:fixed;left:0;right:0;top:0;z-index:99998;font:12px system-ui,sans-serif;text-align:center;padding:3px 6px;color:#fff');
+    var d = el('fnBar', DOT);
     if (!d) return;
     var off = r.age < 0 || r.age > 75;
-    d.style.background = off ? '#b42318' : '#0369a1';
-    d.textContent = off ? ('🌐 ออนไลน์ · บอร์ดไม่ได้ส่งข้อมูลมา' + (r.age > 0 ? ' ' + Math.round(r.age / 60) + ' นาที' : '') + ' (ไฟดับ/WiFi หลุด?)')
+    d.style.background = d.style.color = off ? '#ef4444' : '#38bdf8'; d.onclick = function () { toast(d.title); };
+    d.title = off ? ('🌐 ออนไลน์ · บอร์ดไม่ได้ส่งข้อมูลมา' + (r.age > 0 ? ' ' + Math.round(r.age / 60) + ' นาที' : '') + ' (ไฟดับ/WiFi หลุด?)')
                         : ('🌐 ออนไลน์ · ข้อมูลเมื่อ ' + r.age + ' วินาทีที่แล้ว' + (r.pending ? ' · ⏳ รอบอร์ดรับคำสั่ง' : ''));
   }
   function getLive() {
@@ -86,8 +88,8 @@
       else if (t === MT + 'a') { var k = m.split(' '); if (MQ.acks[k[0]]) MQ.acks[k[0]](k[1]); }
     }
     function bar() {
-      var d = el('fnBar', 'position:fixed;left:0;right:0;top:0;z-index:99998;font:12px system-ui,sans-serif;text-align:center;padding:3px 6px;color:#fff');
-      if (d) { d.style.background = '#15803d'; d.textContent = '⚡ ออนไลน์เรียลไทม์ · อัปเดตทุก 1 วินาที'; }
+      var d = el('fnBar', DOT);
+      if (d) { d.style.background = '#22c55e'; d.style.color = '#22c55e'; d.title = '⚡ ออนไลน์เรียลไทม์ · อัปเดตทุก 1 วินาที'; d.onclick = function () { toast(d.title); }; }
     }
     function conn() {
       try { ws = new WebSocket('wss://broker.hivemq.com:8884/mqtt', 'mqtt'); } catch (e) { setTimeout(conn, 5000); return; }
