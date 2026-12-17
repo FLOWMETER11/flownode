@@ -118,7 +118,7 @@
   })();
   function sha(s) { return crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)).then(function (b) { return Array.from(new Uint8Array(b)).map(function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); }); }
   function mqSend(u, p) {                     // ส่งคำสั่งทาง MQTT รอบอร์ดตอบรับ แล้วรอสถานะใหม่
-    var ts = Math.floor(Date.now() / 1000);
+    var ts = Math.floor(Date.now() / 1000), st0 = MQ.st;   // บอร์ดส่งสถานะใหม่มาก่อน ack -> ใช้ได้ทันที
     return sha(p + '|' + ts + '|' + u).then(function (sig) {
       var tag = sig.slice(0, 12);
       return new Promise(function (ok, no) {
@@ -133,7 +133,6 @@
       });
     }).then(function () {
       toast('✅ บอร์ดทำคำสั่งแล้ว');
-      var st0 = MQ.st;
       return new Promise(function (ok) { var w = Date.now(); (function chk() { if (MQ.st !== st0 || Date.now() - w > 1500) ok(resp(MQ.s)); else setTimeout(chk, 50); })(); });
     }, function (e) { toast('⚠️ ' + e.message); throw e; });
   }
