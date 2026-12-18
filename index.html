@@ -154,7 +154,7 @@
       if (u.indexOf('/hist') === 0 && live() && MQ.h) return Promise.resolve(resp(MQ.h));
       if (u.indexOf('/status') === 0) return getLive().then(function (r) { if (r.age < 0 || r.age > 75) throw new Error('offline'); return resp(data(r).s); });
       if (u.indexOf('/hist') === 0) return getLive().then(function (r) { return resp(data(r).h); });
-      if (u.indexOf('/log.csv') === 0) return F0(API + '?api=log&days=31', { credentials: 'omit' }).then(function (r) { return r.text(); }).then(function (t) { return { ok: true, status: 200, text: function () { return Promise.resolve(t.charAt(0) === '{' ? '' : t); } }; });   // กราฟย้อนหลัง: บันทึก 31 วันจาก Google Sheet
+      if (u.indexOf('/log.csv') === 0) return F0(API + '?api=log&days=60', { credentials: 'omit' }).then(function (r) { return r.text(); }).then(function (t) { return { ok: true, status: 200, text: function () { return Promise.resolve(t.charAt(0) === '{' ? '' : t); } }; });   // กราฟย้อนหลัง: บันทึก 60 วันจาก Google Sheet
       if (u.indexOf('/log_old.csv') === 0) return Promise.resolve({ ok: true, status: 200, text: function () { return Promise.resolve(''); } });
       return Promise.reject(new Error('n/a'));
     }
@@ -477,7 +477,7 @@ const RT={mwa:[[30,8.5],[40,10.03],[50,10.35],[60,10.68],[70,11],[80,11.33],[90,
 function bill(u,k){let b=0,p=0;for(const[t,r]of RT[k]){if(u>p)b+=(Math.min(u,t)-p)*r;p=t}if(k=='pwa')b=(u>0?Math.max(b,50):0)+30;else b+=u*0.15+25;return b*1.07}
 function poll(){fetch('/status').then(r=>r.json()).then(show).catch(()=>{if(!AT)pill('p-bad','ขาดการเชื่อมต่อ')})}
 function hist(){fetch('/hist').then(r=>r.json()).then(h=>{H0=h;draw()}).catch(()=>{});if(GR>1)lgLoad()}
-let GR=1,LG=null,LGt=0,H1=null;const GRS=[[1,'1 ชม.'],[2,'2 ชม.'],[4,'4 ชม.'],[24,'1 วัน'],[48,'2 วัน'],[96,'4 วัน'],[168,'1 สัปดาห์'],[720,'1 เดือน']];
+let GR=1,LG=null,LGt=0,H1=null;const GRS=[[1,'1 ชม.'],[2,'2 ชม.'],[4,'4 ชม.'],[24,'1 วัน'],[48,'2 วัน'],[96,'4 วัน'],[168,'1 สัปดาห์'],[720,'1 เดือน'],[1440,'2 เดือน']];
 function grUi(){$('grs').innerHTML=GRS.map(g=>'<button class="gb'+(g[0]==GR?' on':'')+'" data-h="'+g[0]+'" onclick="grSet(this)">'+g[1]+'</button>').join('')}
 function grSet(b){GR=+b.dataset.h;try{localStorage.fnGr=GR}catch(e){}grUi();if(GR==1)draw();else lgLoad()}
 function lgP(t){const L=(t||'').trim().split(/\r?\n/);if(L.length<2||L[0].indexOf(',')<0)return[];const h=L[0].split(',');return L.slice(1).filter(l=>l).map(l=>{const v=l.split(','),o={};h.forEach((k,i)=>o[k]=v[i]===undefined?'':v[i]);return o})}
