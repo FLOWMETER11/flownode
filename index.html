@@ -342,7 +342,7 @@ input{font:inherit;padding:12px;border:1.5px solid var(--ln);border-radius:12px;
 <div style="flex:1;min-width:0"><div class="s">วาล์วน้ำ</div><div class="vt" id="vs">–</div></div></div>
 <button class="btn big" id="vb" onclick="valve()">–</button></div>
 <div class="g">
-<div class="c"><div class="ch"><svg class="i"><use href="#i-cl"/></svg>ใช้น้ำเดือนนี้</div><div class="v"><span id="mul">–</span> <small>ลิตร</small></div><div class="s">= <b id="mu">–</b> หน่วย · เดือนก่อน <span id="lm">–</span> หน่วย</div></div>
+<div class="c"><div class="ch"><svg class="i"><use href="#i-cl"/></svg>ใช้น้ำเดือนนี้</div><div class="v"><span id="mul">–</span> <small>ลิตร</small></div><div class="s">= <b id="mu">–</b> หน่วย · เดือนก่อน <span id="lm">–</span> หน่วย</div><div class="s">ค่าน้ำ ≈ <b id="bt">–</b> บาท · เดือนก่อน ≈ <span id="btl">–</span> บาท <select id="rt" onchange="localStorage.fnRate=this.value" style="font-size:12px;margin-left:4px"><option value="mwa">กปน. (กทม./นนทบุรี/สมุทรปราการ)</option><option value="pwa">กปภ. (ต่างจังหวัด)</option></select><br><small>ประมาณการ บ้านอยู่อาศัย มาตร ½ นิ้ว รวมค่าบริการรายเดือน ค่าน้ำดิบ (กปน.) และ VAT 7%</small></div></div>
 <div class="c"><div class="ch"><svg class="i"><use href="#i-dr"/></svg>เลขมิเตอร์</div><div class="v"><span id="mt">–</span> <small>ลิตร</small></div><div class="s">น้ำที่ผ่านมิเตอร์ทั้งหมด</div></div>
 </div>
 <div class="c" style="margin-bottom:12px"><div class="ch"><svg class="i"><use href="#i-ch"/></svg>การใช้น้ำ 1 ชั่วโมงล่าสุด<span class="s" style="margin-left:auto">ลิตร/นาที</span></div>
@@ -435,7 +435,7 @@ $('lss').textContent=d.leakOn?('เปิดอยู่ · ปิดน้ำ�
 if(d.batt>=0){$('bp').textContent=d.batt+'%';$('bb').style.width=d.batt+'%';$('bb').style.background=d.batt<20?'var(--bad)':d.batt<50?'var(--wn)':'var(--ok)'}
 else{$('bp').textContent='ยังไม่ต่อ';$('bb').style.width='0'}
 $('wf').textContent=d.wip?d.wifi:'ตั้งค่า ›';$('wip').textContent=d.wip?('เชื่อมต่อแล้ว · IP '+d.wip):'ไม่ได้เชื่อมต่อ (ใช้ได้ปกติ ไม่ต้องมีเน็ต)';
-$('mul').textContent=nf(d.month*1000,2);$('mu').textContent=d.month.toFixed(3);$('lm').textContent=d.last.toFixed(3);
+$('mul').textContent=nf(d.month*1000,2);$('mu').textContent=d.month.toFixed(3);$('lm').textContent=d.last.toFixed(3);if(!RT.i){RT.i=1;$('rt').value=localStorage.fnRate||'mwa'}const rk=$('rt').value;$('bt').textContent=nf(bill(d.month,rk),2);$('btl').textContent=nf(bill(d.last,rk),2);
 $('tm').textContent=d.time||'มิเตอร์น้ำอัจฉริยะ';
 $('ts').textContent=d.tA?('กำลังทดสอบรอบ #'+d.tRun+(d.tLab?' ('+d.tLab+')':'')+': '+d.tL.toFixed(3)+' ลิตร, เวลา '+f(d.tSec)):('ไม่ได้ทดสอบอยู่ (รอบถัดไป #'+(d.tRun+1)+')');
 $('tr').textContent=d.lRun>0?('ผลล่าสุด #'+d.lRun+': มิเตอร์ '+d.lL.toFixed(3)+' L, เฉลี่ย '+d.lQ.toFixed(2)+' L/min, '+f(d.lS)+(d.lTrue>0?' | จริง '+d.lTrue.toFixed(3)+' L, คลาดเคลื่อน '+((d.lL-d.lTrue)/d.lTrue*100).toFixed(2)+' %':' | ยังไม่ใส่ค่าจริง')):'';
@@ -468,6 +468,8 @@ function tru(){const v=parseFloat($('tv').value);if(!(v>0)){alert('ใส่น�
 if(confirm('บันทึกน้ำจริง '+v+' kg ให้ผลทดสอบล่าสุด?'))post('/test/true?l='+v).then(()=>{$('tv').value=''})}
 function clr(w,m){if(confirm(m))post('/'+w+'/clear')}
 function rall(){if(confirm('รีเซ็ตทั้งหมด?\n\nจะล้าง: เลขมิเตอร์ หน่วยเดือนนี้/เดือนก่อน ยอดรอบ สัญญาณน้ำรั่ว โหมด SIM และลบ log.csv, log_old.csv, tests.csv\n\nจะเก็บไว้: ค่าคาลิเบรต (K, ZERO, ค่าจาก AUTO) ขนาดท่อ ชนิดรีเลย์ เวลาตัดน้ำรั่ว WiFi และสถานะวาล์ว\n\nดาวน์โหลดไฟล์เก็บไว้ก่อนถ้าต้องการ'))post('/resetall').then(hist)}
+const RT={mwa:[[30,8.5],[40,10.03],[50,10.35],[60,10.68],[70,11],[80,11.33],[90,12.5],[100,12.82],[120,13.15],[160,13.47],[200,13.8],[1e9,14.45]],pwa:[[10,10.2],[20,16],[30,19],[50,21.2],[1e9,21.6]]};
+function bill(u,k){let b=0,p=0;for(const[t,r]of RT[k]){if(u>p)b+=(Math.min(u,t)-p)*r;p=t}if(k=='pwa')b=(u>0?Math.max(b,50):0)+30;else b+=u*0.15+25;return b*1.07}
 function poll(){fetch('/status').then(r=>r.json()).then(show).catch(()=>{if(!AT)pill('p-bad','ขาดการเชื่อมต่อ')})}
 function hist(){fetch('/hist').then(r=>r.json()).then(h=>{H0=h;draw()}).catch(()=>{})}
 function draw(){if(!H0)return;const c=$('cv'),r=window.devicePixelRatio||1,W=c.clientWidth,H=c.clientHeight;c.width=W*r;c.height=H*r;
