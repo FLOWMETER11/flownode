@@ -154,6 +154,8 @@
       if (u.indexOf('/hist') === 0 && live() && MQ.h) return Promise.resolve(resp(MQ.h));
       if (u.indexOf('/status') === 0) return getLive().then(function (r) { if (r.age < 0 || r.age > 75) throw new Error('offline'); return resp(data(r).s); });
       if (u.indexOf('/hist') === 0) return getLive().then(function (r) { return resp(data(r).h); });
+      if (u.indexOf('/log.csv') === 0) return F0(API + '?api=log&days=31', { credentials: 'omit' }).then(function (r) { return r.text(); }).then(function (t) { return { ok: true, status: 200, text: function () { return Promise.resolve(t.charAt(0) === '{' ? '' : t); } }; });   // กราฟย้อนหลัง: บันทึก 31 วันจาก Google Sheet
+      if (u.indexOf('/log_old.csv') === 0) return Promise.resolve({ ok: true, status: 200, text: function () { return Promise.resolve(''); } });
       return Promise.reject(new Error('n/a'));
     }
     if (u.indexOf('/time') === 0 && live()) return Promise.resolve(resp(MQ.s));
@@ -245,6 +247,7 @@ header{display:flex;align-items:center;gap:12px;margin-bottom:14px}
 .g{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:12px}
 @media(min-width:720px){.g4{grid-template-columns:repeat(4,1fr)}}
 .c{background:var(--cd);border-radius:20px;padding:15px;box-shadow:var(--sh);min-width:0}
+.grs{display:flex;gap:6px;overflow-x:auto;margin:4px 0 8px;padding-bottom:2px}.gb{border:1px solid var(--ln);background:transparent;color:inherit;border-radius:999px;padding:5px 11px;font:inherit;font-size:12.5px;white-space:nowrap;cursor:pointer}.gb.on{background:#0ea5e9;color:#fff;border-color:#0ea5e9;font-weight:700}
 .bill{background:linear-gradient(135deg,#047857,#10b981);color:#fff;margin:10px 0}.bill .ch,.bill .s{color:#ecfdf5}.bv{font-size:44px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}.bv small{font-size:18px}.bill select{color:#064e3b;background:#ecfdf5;border-radius:8px;border:0;padding:2px 4px}
 .ch{display:flex;align-items:center;gap:8px;color:var(--mu);font-size:14px;font-weight:600;margin-bottom:8px}
 .v{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -347,7 +350,7 @@ input{font:inherit;padding:12px;border:1.5px solid var(--ln);border-radius:12px;
 <div class="c"><div class="ch"><svg class="i"><use href="#i-cl"/></svg>ใช้น้ำเดือนนี้</div><div class="v"><span id="mul">–</span> <small>ลิตร</small></div><div class="s">= <b id="mu">–</b> หน่วย · เดือนก่อน <span id="lm">–</span> หน่วย</div></div>
 <div class="c"><div class="ch"><svg class="i"><use href="#i-dr"/></svg>เลขมิเตอร์</div><div class="v"><span id="mt">–</span> <small>ลิตร</small></div><div class="s">น้ำที่ผ่านมิเตอร์ทั้งหมด</div></div>
 </div>
-<div class="c" style="margin-bottom:12px"><div class="ch"><svg class="i"><use href="#i-ch"/></svg>การใช้น้ำ 1 ชั่วโมงล่าสุด<span class="s" style="margin-left:auto">ลิตร/นาที</span></div>
+<div class="c" style="margin-bottom:12px"><div class="ch"><svg class="i"><use href="#i-ch"/></svg>การใช้น้ำย้อนหลัง<span class="s" style="margin-left:auto">ลิตร/นาที</span></div><div class="grs" id="grs"></div>
 <canvas id="cv"></canvas><div class="s" id="cvl"></div></div>
 <div class="c" style="margin-bottom:12px"><div class="ch">🎬 โหมดสาธิต (น้ำไหลจำลอง)</div>
 <div class="s" id="sst">ใช้สาธิตตอนไม่มีเซนเซอร์ · กดสถานการณ์ด้านล่าง เครื่องจะเปิดวาล์วและจำลองน้ำไหลให้ · หน้าเว็บขึ้นป้าย "จำลอง" ชัดเจน · หยุดสาธิตแล้วเลขมิเตอร์กลับเป็นค่าเดิม</div>
@@ -437,7 +440,7 @@ $('lss').textContent=d.leakOn?('เปิดอยู่ · ปิดน้ำ�
 if(d.batt>=0){$('bp').textContent=d.batt+'%';$('bb').style.width=d.batt+'%';$('bb').style.background=d.batt<20?'var(--bad)':d.batt<50?'var(--wn)':'var(--ok)'}
 else{$('bp').textContent='ยังไม่ต่อ';$('bb').style.width='0'}
 $('wf').textContent=d.wip?d.wifi:'ตั้งค่า ›';$('wip').textContent=d.wip?('เชื่อมต่อแล้ว · IP '+d.wip):'ไม่ได้เชื่อมต่อ (ใช้ได้ปกติ ไม่ต้องมีเน็ต)';
-$('mul').textContent=nf(d.month*1000,2);$('mu').textContent=d.month.toFixed(3);$('lm').textContent=d.last.toFixed(3);if(!RT.i){RT.i=1;$('rtz').value=localStorage.fnRate||'mwa'}const rk=$('rtz').value;$('bt').textContent=nf(bill(d.month,rk),2);$('btl').textContent=nf(bill(d.last,rk),2);
+$('mul').textContent=nf(d.month*1000,2);$('mu').textContent=d.month.toFixed(3);$('lm').textContent=d.last.toFixed(3);if(!RT.i){RT.i=1;try{$('rtz').value=localStorage.fnRate||'mwa'}catch(e){$('rtz').value='mwa'}}const rk=$('rtz').value;$('bt').textContent=nf(bill(d.month,rk),2);$('btl').textContent=nf(bill(d.last,rk),2);
 $('tm').textContent=d.time||'มิเตอร์น้ำอัจฉริยะ';
 $('ts').textContent=d.tA?('กำลังทดสอบรอบ #'+d.tRun+(d.tLab?' ('+d.tLab+')':'')+': '+d.tL.toFixed(3)+' ลิตร, เวลา '+f(d.tSec)):('ไม่ได้ทดสอบอยู่ (รอบถัดไป #'+(d.tRun+1)+')');
 $('tr').textContent=d.lRun>0?('ผลล่าสุด #'+d.lRun+': มิเตอร์ '+d.lL.toFixed(3)+' L, เฉลี่ย '+d.lQ.toFixed(2)+' L/min, '+f(d.lS)+(d.lTrue>0?' | จริง '+d.lTrue.toFixed(3)+' L, คลาดเคลื่อน '+((d.lL-d.lTrue)/d.lTrue*100).toFixed(2)+' %':' | ยังไม่ใส่ค่าจริง')):'';
@@ -473,14 +476,23 @@ function rall(){if(confirm('รีเซ็ตทั้งหมด?\n\nจะ�
 const RT={mwa:[[30,8.5],[40,10.03],[50,10.35],[60,10.68],[70,11],[80,11.33],[90,12.5],[100,12.82],[120,13.15],[160,13.47],[200,13.8],[1e9,14.45]],pwa:[[10,10.2],[20,16],[30,19],[50,21.2],[1e9,21.6]]};
 function bill(u,k){let b=0,p=0;for(const[t,r]of RT[k]){if(u>p)b+=(Math.min(u,t)-p)*r;p=t}if(k=='pwa')b=(u>0?Math.max(b,50):0)+30;else b+=u*0.15+25;return b*1.07}
 function poll(){fetch('/status').then(r=>r.json()).then(show).catch(()=>{if(!AT)pill('p-bad','ขาดการเชื่อมต่อ')})}
-function hist(){fetch('/hist').then(r=>r.json()).then(h=>{H0=h;draw()}).catch(()=>{})}
-function draw(){if(!H0)return;const c=$('cv'),r=window.devicePixelRatio||1,W=c.clientWidth,H=c.clientHeight;c.width=W*r;c.height=H*r;
+function hist(){fetch('/hist').then(r=>r.json()).then(h=>{H0=h;draw()}).catch(()=>{});if(GR>1)lgLoad()}
+let GR=1,LG=null,LGt=0,H1=null;const GRS=[[1,'1 ชม.'],[2,'2 ชม.'],[4,'4 ชม.'],[24,'1 วัน'],[48,'2 วัน'],[96,'4 วัน'],[168,'1 สัปดาห์'],[720,'1 เดือน']];
+function grUi(){$('grs').innerHTML=GRS.map(g=>'<button class="gb'+(g[0]==GR?' on':'')+'" data-h="'+g[0]+'" onclick="grSet(this)">'+g[1]+'</button>').join('')}
+function grSet(b){GR=+b.dataset.h;try{localStorage.fnGr=GR}catch(e){}grUi();if(GR==1)draw();else lgLoad()}
+function lgP(t){const L=(t||'').trim().split(/\r?\n/);if(L.length<2||L[0].indexOf(',')<0)return[];const h=L[0].split(',');return L.slice(1).filter(l=>l).map(l=>{const v=l.split(','),o={};h.forEach((k,i)=>o[k]=v[i]===undefined?'':v[i]);return o})}
+function lgE(s){if(!s)return null;const d=new Date(s.replace(' ','T'));return isNaN(d)?null:d.getTime()/1000}
+function lgT(r){let sg=[];const fl=()=>{const a=sg.find(x=>x.time_ok=='1'&&lgE(x.datetime)!=null);sg.forEach(x=>{x.t=x.time_ok=='1'&&lgE(x.datetime)!=null?lgE(x.datetime):a?lgE(a.datetime)-(+a.uptime_s-+x.uptime_s):null});sg=[]};r.forEach(x=>{if(x.event=='BOOT'&&sg.length)fl();sg.push(x)});fl()}
+function lgLoad(){if(LG&&Date.now()-LGt<120000){lgBin();return}if(!LG)$('cvl').textContent='กำลังโหลดข้อมูลย้อนหลัง...';Promise.all(['/log_old.csv','/log.csv'].map(u=>fetch(u).then(r=>r.ok?r.text():'').catch(()=>''))).then(a=>{LG=lgP(a[0]).concat(lgP(a[1]));lgT(LG);LGt=Date.now();lgBin()})}
+function lgBin(){const N=120,sp=GR*3600,now=Date.now()/1000,t0=now-sp,s=new Array(N).fill(0),n=new Array(N).fill(0);LG.forEach(x=>{if(x.t==null||x.t<t0||x.t>now)return;const v=parseFloat(x.flow_lpm);if(isNaN(v))return;const i=Math.min(N-1,Math.floor((x.t-t0)/sp*N));s[i]+=v;n[i]++});H1={size:N,q:s.map((v,i)=>n[i]?v/n[i]:null),t0:t0,sp:sp,has:n.some(v=>v)};if(GR>1)draw()}
+function grStep(s){return s<5400?Math.round(s/60)+' นาที':+(s/3600).toFixed(1)+' ชม.'}
+function draw(){const HH=GR>1?H1:H0;if(!HH)return;const c=$('cv'),r=window.devicePixelRatio||1,W=c.clientWidth,H=c.clientHeight;c.width=W*r;c.height=H*r;
 const x=c.getContext('2d');x.scale(r,r);const cs=getComputedStyle(document.documentElement),mu=cs.getPropertyValue('--mu').trim(),ln=cs.getPropertyValue('--ln').trim();
-const L=38,T=12,B=24,R=10,N=H0.size,q=H0.q;let mx=0;q.forEach(v=>{if(v!==null&&v>mx)mx=v});mx=mx<=0?1:mx*1.2;
+const L=38,T=12,B=24,R=10,N=HH.size,q=HH.q;let mx=0;q.forEach(v=>{if(v!==null&&v>mx)mx=v});mx=mx<=0?1:mx*1.2;
 const Y=v=>H-B-(H-B-T)*Math.max(0,v)/mx,dx=(W-R-L)/(N-1);
 x.font='12px sans-serif';x.lineWidth=1;x.fillStyle=mu;x.strokeStyle=ln;x.textAlign='right';
 for(let i=0;i<=4;i++){const y=H-B-(H-B-T)*i/4;x.beginPath();x.moveTo(L,y);x.lineTo(W-R,y);x.stroke();x.fillText((mx*i/4).toFixed(mx<4?1:0),L-6,y+4)}
-const full=q.length>=N;[0,15,30,45,60].forEach(m=>{const X=L+(W-R-L)*m/60;x.textAlign=!m?'left':m==60?'right':'center';x.fillText(full?(m==60?'ตอนนี้':'-'+(60-m)+' นาที'):(m?m+' นาที':'เริ่ม'),X,H-6)});
+const full=GR>1||q.length>=N;if(GR>1)[0,1,2,3,4].forEach(i=>{const X=L+(W-R-L)*i/4,d=new Date((HH.t0+HH.sp*i/4)*1000);x.textAlign=!i?'left':i==4?'right':'center';x.fillText(i==4?'ตอนนี้':HH.sp<=172800?String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'):d.getDate()+'/'+(d.getMonth()+1),X,H-6)});else [0,15,30,45,60].forEach(m=>{const X=L+(W-R-L)*m/60;x.textAlign=!m?'left':m==60?'right':'center';x.fillText(full?(m==60?'ตอนนี้':'-'+(60-m)+' นาที'):(m?m+' นาที':'เริ่ม'),X,H-6)});
 const g=x.createLinearGradient(0,T,0,H-B);g.addColorStop(0,'rgba(14,165,233,.45)');g.addColorStop(1,'rgba(14,165,233,0)');
 let runs=[],cu=[],ns=[],nc=[];q.forEach((v,i)=>{const X=L+i*dx;if(v===null){if(cu.length)runs.push(cu);cu=[];nc.push([X,Y(0)])}else{if(nc.length)ns.push(nc);nc=[];cu.push([X,Y(v)])}});if(cu.length)runs.push(cu);if(nc.length)ns.push(nc);
 x.setLineDash([5,4]);x.strokeStyle=mu;x.lineWidth=2;ns.forEach(p=>{x.beginPath();x.moveTo(p[0][0]-(p.length>1?0:dx/2),p[0][1]);p.forEach(a=>x.lineTo(a[0],a[1]));x.stroke()});x.setLineDash([]);
@@ -489,8 +501,9 @@ x.beginPath();p.forEach((a,i)=>i?x.lineTo(a[0],a[1]):x.moveTo(a[0],a[1]));x.stro
 if(q.length){const lx=L+(q.length-1)*dx;x.lineWidth=1;x.strokeStyle=ln;x.beginPath();x.moveTo(lx,T);x.lineTo(lx,H-B);x.stroke()}
 const lp=q.length&&q[q.length-1]!==null&&runs.length?runs[runs.length-1]:null;if(lp){const a=lp[lp.length-1];x.beginPath();x.arc(a[0],a[1],4.5,0,7);x.fillStyle='#0ea5e9';x.fill();x.lineWidth=2;x.strokeStyle='#fff';x.stroke()}
 const pts=q.filter(v=>v!==null).length;
-$('cvl').textContent=q.length?((full?'60 นาทีล่าสุด กราฟเลื่อนไปทางซ้ายเรื่อยๆ':'กราฟวิ่งจากซ้ายไปขวา ตั้งแต่เปิดเครื่อง')+' · จุดละ 30 วินาที'+(q.length-pts?' · เส้นประสีเทา = ไม่มีสัญญาณ (นับเป็น 0)':'')+' · ข้อมูลถาวรอยู่ในหน้า "ดูบันทึก"'):'ยังไม่มีข้อมูล (จุดแรกขึ้นหลังเปิดเครื่อง 30 วินาที)'}
+$('cvl').textContent=GR>1?(HH.has?'ค่าเฉลี่ยจากบันทึกทุก 1 นาที · จุดละ '+grStep(HH.sp/N)+' · เส้นประสีเทา = ช่วงที่ไม่มีบันทึก':'ไม่มีบันทึกในช่วงนี้'):q.length?((full?'60 นาทีล่าสุด กราฟเลื่อนไปทางซ้ายเรื่อยๆ':'กราฟวิ่งจากซ้ายไปขวา ตั้งแต่เปิดเครื่อง')+' · จุดละ 30 วินาที'+(q.length-pts?' · เส้นประสีเทา = ไม่มีสัญญาณ (นับเป็น 0)':'')+' · ข้อมูลถาวรอยู่ในหน้า "ดูบันทึก"'):'ยังไม่มีข้อมูล (จุดแรกขึ้นหลังเปิดเครื่อง 30 วินาที)'}
 addEventListener('resize',draw);
+try{GR=+localStorage.fnGr||1}catch(e){}if(!GRS.some(g=>g[0]==GR))GR=1;grUi();
 poll();hist();setInterval(poll,1000);setInterval(hist,30000);
 (function(){const sa=navigator.standalone||matchMedia('(display-mode: standalone)').matches,ua=navigator.userAgent,ios=/iPad|iPhone|iPod/.test(ua)||(/Macintosh/.test(ua)&&'ontouchend' in document);
 if(sa){$('inst').style.display='none';return}
