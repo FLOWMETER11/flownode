@@ -245,6 +245,7 @@ header{display:flex;align-items:center;gap:12px;margin-bottom:14px}
 .g{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:12px}
 @media(min-width:720px){.g4{grid-template-columns:repeat(4,1fr)}}
 .c{background:var(--cd);border-radius:20px;padding:15px;box-shadow:var(--sh);min-width:0}
+.bill{background:linear-gradient(135deg,#047857,#10b981);color:#fff;margin:10px 0}.bill .ch,.bill .s{color:#ecfdf5}.bv{font-size:44px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}.bv small{font-size:18px}.bill select{color:#064e3b;border-radius:8px;border:0;padding:2px 4px}
 .ch{display:flex;align-items:center;gap:8px;color:var(--mu);font-size:14px;font-weight:600;margin-bottom:8px}
 .v{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .v small{font-size:14px;font-weight:600;color:var(--mu)}
@@ -341,8 +342,9 @@ input{font:inherit;padding:12px;border:1.5px solid var(--ln);border-radius:12px;
 <div class="c vc" id="vc"><div class="vh"><div class="vi"><svg class="i"><use href="#i-vl"/></svg></div>
 <div style="flex:1;min-width:0"><div class="s">วาล์วน้ำ</div><div class="vt" id="vs">–</div></div></div>
 <button class="btn big" id="vb" onclick="valve()">–</button></div>
+<div class="c bill"><div class="ch">💰 ค่าน้ำเดือนนี้ (ประมาณ)</div><div class="bv"><span id="bt">–</span> <small>บาท</small></div><div class="s">เดือนก่อน ≈ <b id="btl">–</b> บาท · <select id="rtz" onchange="localStorage.fnRate=this.value" style="font-size:12px;margin-left:4px"><option value="mwa">กปน. (กทม./นนทบุรี/สมุทรปราการ)</option><option value="pwa">กปภ. (ต่างจังหวัด)</option></select><br><small>บ้านอยู่อาศัย มาตร ½ นิ้ว รวมค่าบริการรายเดือน ค่าน้ำดิบ (กปน.) และ VAT 7%</small></div></div>
 <div class="g">
-<div class="c"><div class="ch"><svg class="i"><use href="#i-cl"/></svg>ใช้น้ำเดือนนี้</div><div class="v"><span id="mul">–</span> <small>ลิตร</small></div><div class="s">= <b id="mu">–</b> หน่วย · เดือนก่อน <span id="lm">–</span> หน่วย</div><div class="s">ค่าน้ำ ≈ <b id="bt">–</b> บาท · เดือนก่อน ≈ <span id="btl">–</span> บาท <select id="rtz" onchange="localStorage.fnRate=this.value" style="font-size:12px;margin-left:4px"><option value="mwa">กปน. (กทม./นนทบุรี/สมุทรปราการ)</option><option value="pwa">กปภ. (ต่างจังหวัด)</option></select><br><small>ประมาณการ บ้านอยู่อาศัย มาตร ½ นิ้ว รวมค่าบริการรายเดือน ค่าน้ำดิบ (กปน.) และ VAT 7%</small></div></div>
+<div class="c"><div class="ch"><svg class="i"><use href="#i-cl"/></svg>ใช้น้ำเดือนนี้</div><div class="v"><span id="mul">–</span> <small>ลิตร</small></div><div class="s">= <b id="mu">–</b> หน่วย · เดือนก่อน <span id="lm">–</span> หน่วย</div></div>
 <div class="c"><div class="ch"><svg class="i"><use href="#i-dr"/></svg>เลขมิเตอร์</div><div class="v"><span id="mt">–</span> <small>ลิตร</small></div><div class="s">น้ำที่ผ่านมิเตอร์ทั้งหมด</div></div>
 </div>
 <div class="c" style="margin-bottom:12px"><div class="ch"><svg class="i"><use href="#i-ch"/></svg>การใช้น้ำ 1 ชั่วโมงล่าสุด<span class="s" style="margin-left:auto">ลิตร/นาที</span></div>
