@@ -347,13 +347,13 @@ input{font:inherit;padding:12px;border:1.5px solid var(--ln);border-radius:12px;
 <div class="c vc" id="vc"><div class="vh"><div class="vi"><svg class="i"><use href="#i-vl"/></svg></div>
 <div style="flex:1;min-width:0"><div class="s">วาล์วน้ำ</div><div class="vt" id="vs">–</div></div></div>
 <button class="btn big" id="vb" onclick="valve()">–</button></div>
-<div class="c bill"><div class="ch">💰 ค่าน้ำเดือนนี้ (ประมาณ)</div><div class="bv"><span id="bt">–</span> <small>บาท</small></div><div class="s">เดือนก่อน ≈ <b id="btl">–</b> บาท · <select id="rtz" onchange="localStorage.fnRate=this.value" style="font-size:12px;margin-left:4px"><option value="mwa">กปน. (กทม./นนทบุรี/สมุทรปราการ)</option><option value="pwa">กปภ. (ต่างจังหวัด)</option></select><br><small>บ้านอยู่อาศัย มาตร ½ นิ้ว รวมค่าบริการรายเดือน ค่าน้ำดิบ (กปน.) และ VAT 7%</small></div></div>
+<div class="c bill"><div class="ch">💰 ค่าน้ำเดือนนี้ (ประมาณ)</div><div class="bv"><span id="bt">–</span> <small>บาท</small></div><div class="s">เดือนก่อน ≈ <b id="btl">–</b> บาท · <select id="rtz" onchange="try{localStorage.fnRate=this.value}catch(e){}draw()" style="font-size:12px;margin-left:4px"><option value="mwa">กปน. (กทม./นนทบุรี/สมุทรปราการ)</option><option value="pwa">กปภ. (ต่างจังหวัด)</option></select><br><small>บ้านอยู่อาศัย มาตร ½ นิ้ว รวมค่าบริการรายเดือน ค่าน้ำดิบ (กปน.) และ VAT 7%</small></div></div>
 <div class="g">
 <div class="c cmo"><div class="ch"><svg class="i"><use href="#i-cl"/></svg>ใช้น้ำเดือนนี้</div><div class="v"><span id="mul">–</span> <small>ลิตร</small></div><div class="s">= <b id="mu">–</b> หน่วย · เดือนก่อน <span id="lm">–</span> หน่วย</div></div>
 <div class="c cmt"><div class="ch"><svg class="i"><use href="#i-dr"/></svg>เลขมิเตอร์</div><div class="v"><span id="mt">–</span> <small>ลิตร</small></div><div class="s">น้ำที่ผ่านมิเตอร์ทั้งหมด</div></div>
 </div>
-<div class="c" style="margin-bottom:12px"><div class="ch"><svg class="i"><use href="#i-ch"/></svg>การใช้น้ำย้อนหลัง<span class="s" style="margin-left:auto">ลิตร/นาที</span></div><div class="grs" id="grs"></div>
-<canvas id="cv"></canvas><div class="s" id="cvl"></div></div>
+<div class="c" style="margin-bottom:12px"><div class="ch"><svg class="i"><use href="#i-ch"/></svg>การใช้น้ำย้อนหลัง<span class="s" id="gru" style="margin-left:auto">ลิตร/นาที</span></div><div class="grs" id="grs"></div>
+<div id="cvw" style="overflow-x:auto"><canvas id="cv"></canvas></div><div class="s" id="cvl"></div></div>
 <div class="c" style="margin-bottom:12px"><div class="ch">🎬 โหมดสาธิต (น้ำไหลจำลอง)</div>
 <div class="s" id="sst">ใช้สาธิตตอนไม่มีเซนเซอร์ · กดสถานการณ์ด้านล่าง เครื่องจะเปิดวาล์วและจำลองน้ำไหลให้ · หน้าเว็บขึ้นป้าย "จำลอง" ชัดเจน · หยุดสาธิตแล้วเลขมิเตอร์กลับเป็นค่าเดิม</div>
 <div class="sg" id="sg"></div>
@@ -442,7 +442,7 @@ $('lss').textContent=d.leakOn?('เปิดอยู่ · ปิดน้ำ�
 if(d.batt>=0){$('bp').textContent=d.batt+'%';$('bb').style.width=d.batt+'%';$('bb').style.background=d.batt<20?'var(--bad)':d.batt<50?'var(--wn)':'var(--ok)'}
 else{$('bp').textContent='ยังไม่ต่อ';$('bb').style.width='0'}
 $('wf').textContent=d.wip?d.wifi:'ตั้งค่า ›';$('wip').textContent=d.wip?('เชื่อมต่อแล้ว · IP '+d.wip):'ไม่ได้เชื่อมต่อ (ใช้ได้ปกติ ไม่ต้องมีเน็ต)';
-$('mul').textContent=nf(d.month*1000,2);$('mu').textContent=d.month.toFixed(3);$('lm').textContent=d.last.toFixed(3);if(!RT.i){RT.i=1;try{$('rtz').value=localStorage.fnRate||'mwa'}catch(e){$('rtz').value='mwa'}}const rk=$('rtz').value;$('bt').textContent=nf(bill(d.month,rk),2);$('btl').textContent=nf(bill(d.last,rk),2);
+$('mul').textContent=nf(d.month*1000,2);$('mu').textContent=d.month.toFixed(3);$('lm').textContent=d.last.toFixed(3);MU=d.month;if(!RT.i){RT.i=1;try{$('rtz').value=localStorage.fnRate||'mwa'}catch(e){$('rtz').value='mwa'}}const rk=$('rtz').value;$('bt').textContent=nf(bill(d.month,rk),2);$('btl').textContent=nf(bill(d.last,rk),2);
 $('tm').textContent=d.time||'มิเตอร์น้ำอัจฉริยะ';
 $('ts').textContent=d.tA?('กำลังทดสอบรอบ #'+d.tRun+(d.tLab?' ('+d.tLab+')':'')+': '+d.tL.toFixed(3)+' ลิตร, เวลา '+f(d.tSec)):('ไม่ได้ทดสอบอยู่ (รอบถัดไป #'+(d.tRun+1)+')');
 $('tr').textContent=d.lRun>0?('ผลล่าสุด #'+d.lRun+': มิเตอร์ '+d.lL.toFixed(3)+' L, เฉลี่ย '+d.lQ.toFixed(2)+' L/min, '+f(d.lS)+(d.lTrue>0?' | จริง '+d.lTrue.toFixed(3)+' L, คลาดเคลื่อน '+((d.lL-d.lTrue)/d.lTrue*100).toFixed(2)+' %':' | ยังไม่ใส่ค่าจริง')):'';
@@ -487,8 +487,30 @@ function lgE(s){if(!s)return null;const d=new Date(s.replace(' ','T'));return is
 function lgT(r){let sg=[];const fl=()=>{const a=sg.find(x=>x.time_ok=='1'&&lgE(x.datetime)!=null);sg.forEach(x=>{x.t=x.time_ok=='1'&&lgE(x.datetime)!=null?lgE(x.datetime):a?lgE(a.datetime)-(+a.uptime_s-+x.uptime_s):null});sg=[]};r.forEach(x=>{if(x.event=='BOOT'&&sg.length)fl();sg.push(x)});fl()}
 function lgLoad(){if(LG&&Date.now()-LGt<120000){lgBin();return}if(!LG)$('cvl').textContent='กำลังโหลดข้อมูลย้อนหลัง...';Promise.all(['/log_old.csv','/log.csv'].map(u=>fetch(u).then(r=>r.ok?r.text():'').catch(()=>''))).then(a=>{LG=lgP(a[0]).concat(lgP(a[1]));lgT(LG);LGt=Date.now();lgBin()})}
 function lgBin(){const N=120,sp=GR*3600,now=Date.now()/1000,t0=now-sp,s=new Array(N).fill(0),n=new Array(N).fill(0);LG.forEach(x=>{if(x.t==null||x.t<t0||x.t>now)return;const v=parseFloat(x.flow_lpm);if(isNaN(v))return;const i=Math.min(N-1,Math.floor((x.t-t0)/sp*N));s[i]+=v;n[i]++});H1={size:N,q:s.map((v,i)=>n[i]?v/n[i]:null),t0:t0,sp:sp,has:n.some(v=>v)};if(GR>1)draw()}
+let DG=0,MU=0;const GB={1:[60,60],2:[60,120],4:[60,240],24:[3600,24],48:[3600,48],96:[3600,96],168:[86400,7],720:[86400,30],1440:[86400,60]};
+function dayData(){const g=GB[GR],bs=g[0],nd=g[1],n=new Date(),e=bs==86400?new Date(n.getFullYear(),n.getMonth(),n.getDate()+1).getTime()/1000:(Math.floor(n.getTime()/1000/bs)+1)*bs,d0=e-nd*bs,v=new Array(nd).fill(0),hv=new Array(nd).fill(0);
+if(GR==1){if(H0&&H0.q){const q=H0.q,now=n.getTime()/1000;q.forEach((f,j)=>{const i=Math.floor((now-(q.length-1-j)*30-d0)/bs);if(i>=0&&i<nd&&f!==null){hv[i]=1;v[i]+=f*0.5}})}}
+else{let pv=null;LG.forEach(x=>{const tl=parseFloat(x.total_L);if(isNaN(tl))return;const i=x.t==null?-1:Math.floor((x.t-d0)/bs);if(i>=0&&i<nd){hv[i]=1;if(pv!=null){const df=tl-pv;if(df>0&&df<5000)v[i]+=df}}pv=tl})}
+return{v:v,hv:hv,d0:d0,nd:nd,bs:bs}}
+function drawDays(){const c=$('cv'),wr=$('cvw'),D=dayData(),L=40,R=46,T=22,B=30,need=L+R+D.nd*(D.bs==60?30:34);c.style.width=need>wr.clientWidth?need+'px':'';
+const r=window.devicePixelRatio||1,W=c.clientWidth,H=c.clientHeight;c.width=W*r;c.height=H*r;const x=c.getContext('2d');x.scale(r,r);
+const cs=getComputedStyle(document.documentElement),mu=cs.getPropertyValue('--mu').trim(),ln=cs.getPropertyValue('--ln').trim();
+let mx=Math.max.apply(null,D.v);mx=mx<=0?10:mx*1.25;const rk=($('rtz')&&$('rtz').value)||'mwa',rate=uRate(MU,rk);let cb=0;const cum=D.v.map(v=>cb+=v/1000*rate),cmx=cb>0?cb*1.15:1;
+const bw=(W-L-R)/D.nd,Y=v=>H-B-(H-B-T)*v/mx,Yc=v=>H-B-(H-B-T)*v/cmx;x.font='11px sans-serif';x.lineWidth=1;x.strokeStyle=ln;
+for(let i=0;i<=4;i++){const y=H-B-(H-B-T)*i/4;x.beginPath();x.moveTo(L,y);x.lineTo(W-R,y);x.stroke();x.fillStyle=mu;x.textAlign='right';x.fillText(Math.round(mx*i/4),L-6,y+4);x.fillStyle='#10b981';x.textAlign='left';x.fillText('฿'+(cmx*i/4).toFixed(cmx<4?1:0),W-R+5,y+4)}
+x.textAlign='center';let tot=0,nz=0;const pts=[];D.v.forEach((v,i)=>{const X=L+i*bw,cx=X+bw/2,d=new Date((D.d0+i*D.bs+(D.bs==86400?43200:0))*1000),td=i==D.nd-1,p2=k=>String(k).padStart(2,'0');tot+=v;pts.push([cx,Y(v)]);
+if(v>0){nz++;const y=Y(v),g=x.createLinearGradient(0,y,0,H-B);g.addColorStop(0,'rgba(14,165,233,.85)');g.addColorStop(1,'rgba(14,165,233,.15)');x.fillStyle=g;x.beginPath();if(x.roundRect)x.roundRect(X+4,y,bw-8,H-B-y,[5,5,0,0]);else x.rect(X+4,y,bw-8,H-B-y);x.fill();x.fillStyle=mu;x.font='10px sans-serif';if(bw>=22)x.fillText(v<10?v.toFixed(1):Math.round(v),cx,y-5)}
+else{x.fillStyle=mu;x.font='10px sans-serif';x.fillText(D.hv[i]?'0':'–',cx,H-B-4)}
+const mid=D.bs==3600&&d.getHours()==0;x.fillStyle=td?'#0ea5e9':(D.bs==86400&&d.getDay()==0)||mid?'#ef4444':mu;x.font=(td||mid?'bold ':'')+'10px sans-serif';
+x.fillText(D.bs==86400?(td?'วันนี้':d.getDate()+'/'+(d.getMonth()+1)):td?'ตอนนี้':D.bs==3600?(mid?d.getDate()+'/'+(d.getMonth()+1):p2(d.getHours())+':00'):p2(d.getHours())+':'+p2(d.getMinutes()),cx,H-B+14)});
+if(nz){x.beginPath();pts.forEach((p,i)=>{if(!i)x.moveTo(p[0],p[1]);else{const q=pts[i-1],m=(q[0]+p[0])/2;x.bezierCurveTo(m,q[1],m,p[1],p[0],p[1])}});x.strokeStyle='#38bdf8';x.lineWidth=2.2;x.lineJoin='round';x.shadowColor='rgba(56,189,248,.6)';x.shadowBlur=6;x.stroke();x.shadowBlur=0;
+x.beginPath();cum.forEach((v,i)=>{const X=L+i*bw+bw/2;i?x.lineTo(X,Yc(v)):x.moveTo(X,Yc(v))});x.strokeStyle='#10b981';x.lineWidth=2.5;x.setLineDash([6,4]);x.stroke();x.setLineDash([]);
+const lx=L+(D.nd-1)*bw+bw/2,ly=Yc(cb);x.beginPath();x.arc(lx,ly,4.5,0,7);x.fillStyle='#10b981';x.fill();x.lineWidth=2;x.strokeStyle='#fff';x.stroke();x.fillStyle='#10b981';x.font='bold 11px sans-serif';x.textAlign='right';x.fillText('฿'+cb.toFixed(2),lx-8,Math.max(T+2,ly-8))}
+if(DG!=GR){DG=GR;wr.scrollLeft=wr.scrollWidth}
+const un=D.bs==60?'นาที':D.bs==3600?'ชั่วโมง':'วัน';$('cvl').innerHTML='<span style="color:#0ea5e9">▮ น้ำที่ใช้ต่อ'+un+' (ลิตร)</span> · <span style="color:#38bdf8">━ แนวโน้ม</span> · <span style="color:#10b981">┅ ค่าน้ำสะสม (บาท)</span><br>รวม <b>'+nf(tot,1)+' ลิตร</b> ≈ <b style="color:#10b981">'+nf(cb,2)+' บาท</b> · ใช้น้ำ '+nz+' จาก '+D.nd+' '+un+' · คิดค่าน้ำตามหน่วย '+(rk=='mwa'?'กปน.':'กปภ.')+' '+rate.toFixed(2)+' บาท/หน่วย (รวม VAT ไม่รวมค่าบริการรายเดือน) · – = ไม่มีข้อมูล'+(D.bs==86400?' · วันที่สีแดง = วันอาทิตย์':D.bs==3600?' · สีแดง = ขึ้นวันใหม่':'')+(need>wr.clientWidth?' · เลื่อนกราฟซ้าย-ขวาเพื่อดูช่วงอื่น':'')}
+function uRate(u,k){for(const t of RT[k])if(u<t[0])return(t[1]+(k=='mwa'?0.15:0))*1.07;return 0}
 function grStep(s){return s<5400?Math.round(s/60)+' นาที':+(s/3600).toFixed(1)+' ชม.'}
-function draw(){const HH=GR>1?H1:H0;if(!HH)return;const c=$('cv'),r=window.devicePixelRatio||1,W=c.clientWidth,H=c.clientHeight;c.width=W*r;c.height=H*r;
+function draw(){$('gru').textContent=GR>=168?'ลิตร/วัน':GR>=24?'ลิตร/ชั่วโมง':'ลิตร/นาที';if(GR==1||LG)drawDays();return;$('cv').style.width='';DG=0;const HH=GR>1?H1:H0;if(!HH)return;const c=$('cv'),r=window.devicePixelRatio||1,W=c.clientWidth,H=c.clientHeight;c.width=W*r;c.height=H*r;
 const x=c.getContext('2d');x.scale(r,r);const cs=getComputedStyle(document.documentElement),mu=cs.getPropertyValue('--mu').trim(),ln=cs.getPropertyValue('--ln').trim();
 const L=38,T=12,B=24,R=10,N=HH.size,q=HH.q;let mx=0;q.forEach(v=>{if(v!==null&&v>mx)mx=v});mx=mx<=0?1:mx*1.2;
 const Y=v=>H-B-(H-B-T)*Math.max(0,v)/mx,dx=(W-R-L)/(N-1);
