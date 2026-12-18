@@ -490,7 +490,7 @@ function lgBin(){const N=120,sp=GR*3600,now=Date.now()/1000,t0=now-sp,s=new Arra
 let DG=0,MU=0;const GB={1:[60,60],2:[60,120],4:[60,240],24:[3600,24],48:[3600,48],96:[3600,96],168:[86400,7],720:[86400,30],1440:[86400,60]};
 function dayData(){const g=GB[GR],bs=g[0],nd=g[1],n=new Date(),e=bs==86400?new Date(n.getFullYear(),n.getMonth(),n.getDate()+1).getTime()/1000:(Math.floor(n.getTime()/1000/bs)+1)*bs,d0=e-nd*bs,v=new Array(nd).fill(0),hv=new Array(nd).fill(0);
 if(GR==1){if(H0&&H0.q){const q=H0.q,now=n.getTime()/1000;q.forEach((f,j)=>{const i=Math.floor((now-(q.length-1-j)*30-d0)/bs);if(i>=0&&i<nd&&f!==null){hv[i]=1;v[i]+=f*0.5}})}}
-else{let pv=null;LG.forEach(x=>{const tl=parseFloat(x.total_L);if(isNaN(tl))return;const i=x.t==null?-1:Math.floor((x.t-d0)/bs);if(i>=0&&i<nd){hv[i]=1;if(pv!=null){const df=tl-pv;if(df>0&&df<5000)v[i]+=df}}pv=tl})}
+else{let pv=null;LG.forEach(x=>{const tl=parseFloat(x.total_L);if(isNaN(tl))return;const i=x.t==null?-1:Math.floor((x.t-d0)/bs);if(i>=0&&i<nd){hv[i]=1;if(pv!=null){const df=tl-pv;if(df>0&&df<5000&&x.mode!="SIM")v[i]+=df}}pv=tl})}
 return{v:v,hv:hv,d0:d0,nd:nd,bs:bs}}
 function drawDays(){const c=$('cv'),wr=$('cvw'),D=dayData(),L=40,R=46,T=22,B=30,need=L+R+D.nd*(D.bs==60?30:34);c.style.width=need>wr.clientWidth?need+'px':'';
 const r=window.devicePixelRatio||1,W=c.clientWidth,H=c.clientHeight;c.width=W*r;c.height=H*r;const x=c.getContext('2d');x.scale(r,r);
