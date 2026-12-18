@@ -248,6 +248,8 @@ header{display:flex;align-items:center;gap:12px;margin-bottom:14px}
 @media(min-width:720px){.g4{grid-template-columns:repeat(4,1fr)}}
 .c{background:var(--cd);border-radius:20px;padding:15px;box-shadow:var(--sh);min-width:0}
 .grs{display:flex;gap:6px;overflow-x:auto;margin:4px 0 8px;padding-bottom:2px}.gb{border:1px solid var(--ln);background:transparent;color:inherit;border-radius:999px;padding:5px 11px;font:inherit;font-size:12.5px;white-space:nowrap;cursor:pointer}.gb.on{background:#0ea5e9;color:#fff;border-color:#0ea5e9;font-weight:700}
+.cmo{background:linear-gradient(135deg,rgba(14,165,233,.24),rgba(14,165,233,.05));border:1px solid rgba(14,165,233,.45)}.cmo .ch,.cmo .v{color:#0ea5e9}
+.cmt{background:linear-gradient(135deg,rgba(139,92,246,.24),rgba(139,92,246,.05));border:1px solid rgba(139,92,246,.45)}.cmt .ch,.cmt .v{color:#8b5cf6}
 .bill{background:linear-gradient(135deg,#047857,#10b981);color:#fff;margin:10px 0}.bill .ch,.bill .s{color:#ecfdf5}.bv{font-size:44px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}.bv small{font-size:18px}.bill select{color:#064e3b;background:#ecfdf5;border-radius:8px;border:0;padding:2px 4px}
 .ch{display:flex;align-items:center;gap:8px;color:var(--mu);font-size:14px;font-weight:600;margin-bottom:8px}
 .v{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -347,8 +349,8 @@ input{font:inherit;padding:12px;border:1.5px solid var(--ln);border-radius:12px;
 <button class="btn big" id="vb" onclick="valve()">–</button></div>
 <div class="c bill"><div class="ch">💰 ค่าน้ำเดือนนี้ (ประมาณ)</div><div class="bv"><span id="bt">–</span> <small>บาท</small></div><div class="s">เดือนก่อน ≈ <b id="btl">–</b> บาท · <select id="rtz" onchange="localStorage.fnRate=this.value" style="font-size:12px;margin-left:4px"><option value="mwa">กปน. (กทม./นนทบุรี/สมุทรปราการ)</option><option value="pwa">กปภ. (ต่างจังหวัด)</option></select><br><small>บ้านอยู่อาศัย มาตร ½ นิ้ว รวมค่าบริการรายเดือน ค่าน้ำดิบ (กปน.) และ VAT 7%</small></div></div>
 <div class="g">
-<div class="c"><div class="ch"><svg class="i"><use href="#i-cl"/></svg>ใช้น้ำเดือนนี้</div><div class="v"><span id="mul">–</span> <small>ลิตร</small></div><div class="s">= <b id="mu">–</b> หน่วย · เดือนก่อน <span id="lm">–</span> หน่วย</div></div>
-<div class="c"><div class="ch"><svg class="i"><use href="#i-dr"/></svg>เลขมิเตอร์</div><div class="v"><span id="mt">–</span> <small>ลิตร</small></div><div class="s">น้ำที่ผ่านมิเตอร์ทั้งหมด</div></div>
+<div class="c cmo"><div class="ch"><svg class="i"><use href="#i-cl"/></svg>ใช้น้ำเดือนนี้</div><div class="v"><span id="mul">–</span> <small>ลิตร</small></div><div class="s">= <b id="mu">–</b> หน่วย · เดือนก่อน <span id="lm">–</span> หน่วย</div></div>
+<div class="c cmt"><div class="ch"><svg class="i"><use href="#i-dr"/></svg>เลขมิเตอร์</div><div class="v"><span id="mt">–</span> <small>ลิตร</small></div><div class="s">น้ำที่ผ่านมิเตอร์ทั้งหมด</div></div>
 </div>
 <div class="c" style="margin-bottom:12px"><div class="ch"><svg class="i"><use href="#i-ch"/></svg>การใช้น้ำย้อนหลัง<span class="s" style="margin-left:auto">ลิตร/นาที</span></div><div class="grs" id="grs"></div>
 <canvas id="cv"></canvas><div class="s" id="cvl"></div></div>
